@@ -87,6 +87,19 @@ groups:
 | clash_tracing_rule_match_duration_milliseconds  | Histogram   |                                                                     |
 | clash_tracing_dns_request_duration_milliseconds | Histogram   | `type(dnsType)`                                                     |
 | clash_tracing_proxy_dial_duration_milliseconds  | Histogram   | `policy`                                                            |
+| clash_smart_node_weight                         | Gauge       | `group`,`node`,`rank`                                                |
+| clash_smart_ranked_nodes                        | Gauge       | `group`                                                              |
+| clash_smart_weights_up                          | Gauge       |                                                                      |
+| clash_smart_weights_last_success_timestamp_seconds | Gauge    |                                                                      |
+
+#### Smart groups
+
+`type: smart` exists only in mihomo forks (vernesong Alpha, or a stable core with the smart patch). Those cores expose `GET /group/weights`, which this collector polls every 60 s:
+
+- `clash_smart_node_weight{group,node,rank}` — the core's learned weight per node, normalized so the group's best node is 100. `rank` is `MostUsed`, `OccasionalUsed` or `RarelyUsed`.
+- `clash_smart_ranked_nodes{group}` — how many nodes in the group carry a non-zero weight.
+- `clash_smart_weights_up` — 1 when the last poll succeeded; 0 when the core has no smart support (404) or the API is unreachable. Weights from the last success stay visible across a failed poll.
+- A smart group with no traffic yet reports `null` and produces no series for that group.
 
 ### FAQ
 
